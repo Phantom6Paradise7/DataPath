@@ -1,0 +1,942 @@
+{
+  "_comment": "Source of truth for the task board on datapath.sjapathway.com. track is ai, web, content or design; level is good-first-issue, intermediate or advanced. To claim a task, open an issue titled with its id. Set status to done in the same PR that ships the work.",
+  "features": [
+    {
+      "id": "market",
+      "track": "web",
+      "name": "Job market analyzer",
+      "module": "datapath/analysis.py",
+      "summary": "Filter 2,400 fictional postings by role, level and region; quartiles, distributions and the skills with the biggest pay uplift."
+    },
+    {
+      "id": "salary",
+      "track": "ai",
+      "name": "Salary prediction model",
+      "module": "datapath/model.py",
+      "summary": "Ridge regression on log salary from role, seniority, region and skills, with an 80% range and per-skill effects."
+    },
+    {
+      "id": "demand",
+      "track": "web",
+      "name": "Skills demand tracker",
+      "module": "datapath/analysis.py",
+      "summary": "Monthly share of postings asking for each skill, rolling averages and the fastest rising and falling skills."
+    },
+    {
+      "id": "career",
+      "track": "ai",
+      "name": "Career path recommender",
+      "module": "datapath/analysis.py",
+      "summary": "Ranks realistic next roles by weighted skill coverage and salary uplift, and lists the skills to learn next."
+    },
+    {
+      "id": "platform",
+      "track": "web",
+      "name": "Data, site & tooling",
+      "module": "site/",
+      "summary": "The generator, data schema, the live site, docs, local verification and the AI guardrails shared by every tool."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "DATA-001",
+      "title": "Starter notebook: explore the postings dataset",
+      "body": "Add `notebooks/01-explore.ipynb` that loads the dataset with `load_postings()`, converts it to a pandas DataFrame and walks through counts by role, region and month with short explanations.\n\n**Acceptance criteria**\n- Runs top to bottom from a clean clone after `pip install -e \".[notebooks]\"`\n- Every chart has a title, axis labels and a one-line takeaway\n- Outputs are cleared before committing to keep diffs small",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-002",
+      "title": "Show the interquartile range on the insights panel",
+      "body": "The insights panel shows p25, median and p75 separately. Add an IQR tile (p75 − p25) and a short note explaining why it's a better spread measure than the range for salaries.\n\n**Acceptance criteria**\n- IQR computed from the same quantile function as the other tiles\n- Tooltip or note explains IQR in one sentence\n- Works for every filter combination, including tiny slices",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-003",
+      "title": "Warn when a slice is too small to trust",
+      "body": "Filtering to one role, level and region can leave a handful of postings. Show a styled warning when fewer than 30 postings match, so nobody reads too much into noisy medians.\n\n**Acceptance criteria**\n- Threshold defined once and documented\n- Warning uses an icon and text, not colour alone\n- Python `salary_summary()` returns a `small_sample` flag with a test",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-004",
+      "title": "Write a data dictionary",
+      "body": "Document every field in `data/postings.json` (compact and expanded forms) in `docs/data-dictionary.md`, including units, allowed values and how the generator creates each one.\n\n**Acceptance criteria**\n- One row per field with type, example and description\n- Explains the index-encoded compact format with a worked example\n- Linked from the README",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-005",
+      "title": "Add a 90th percentile to `salary_summary()`",
+      "body": "Hiring managers often ask about top-of-band pay. Add p10 and p90 to the Python summary and its JavaScript twin, with tests that both return the same values.\n\n**Acceptance criteria**\n- New keys in the Python return dict and the JS object\n- Unit test compares against a hand-computed small list\n- Insights panel shows p10–p90 as a secondary line",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-006",
+      "title": "Box plots by role",
+      "body": "Add a view that compares salary distributions across all roles at once with box plots (median, IQR, whiskers at 1.5 × IQR), filtered by level and region.\n\n**Acceptance criteria**\n- Dependency-free SVG with hover tooltip per box\n- Roles sorted by median with an accessible table view\n- Outliers shown as small dots, capped for performance",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-007",
+      "title": "Salary over time by role",
+      "body": "Show how median salary moves month by month for a chosen role, with a rolling median to smooth noise.\n\n**Acceptance criteria**\n- New `median_by_month(rows, role)` in Python and JS with tests\n- Line chart with crosshair tooltip and table view\n- Months with fewer than 10 postings are marked as low confidence",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-008",
+      "title": "Region comparison normalised for role mix",
+      "body": "Raw regional medians are skewed by which roles each region hires. Add a role-mix-adjusted comparison so regions are compared like for like.\n\n**Acceptance criteria**\n- Method documented (reweighting to the global role mix)\n- Python function with a test on a constructed example\n- UI toggle between raw and adjusted medians",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-009",
+      "title": "Notebook: cleaning messy real-world postings",
+      "body": "Real job data is messy. Write a notebook that takes a small, clearly fictional messy CSV (mixed currencies, salary ranges as text, duplicate postings) and cleans it step by step into the DataPath schema.\n\n**Acceptance criteria**\n- Messy sample file committed under `data/samples/` and marked fictional\n- Each cleaning step explained with before and after counts\n- Ends with validation against the data dictionary",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-010",
+      "title": "Upload your own postings CSV",
+      "body": "Let people load their own CSV of postings into the browser and run every tool on it, without uploading anything.\n\n**Acceptance criteria**\n- Column mapping step for role, level, region, salary and skills\n- Validation errors listed with line numbers in plain language\n- All four tools work on the uploaded data; a note says nothing leaves the browser",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-011",
+      "title": "Deduplicate near-identical postings",
+      "body": "Job boards repost the same role many times. Add a deduplication step that flags postings with the same role, level, region, skills and salary within 2% posted in the same month.\n\n**Acceptance criteria**\n- `find_duplicates(rows)` with tests on planted duplicates\n- Generator gains an option to plant duplicates for testing\n- Insights panel shows how many duplicates were removed",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-012",
+      "title": "Accessible histogram with a table view",
+      "body": "The salary histogram is visual only. Add a table toggle and keyboard navigation between bins with announced counts.\n\n**Acceptance criteria**\n- Table view with bin ranges and counts\n- Arrow keys move between bins with a visible focus ring\n- Announcements via a polite live region",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-013",
+      "title": "Currency and cost-of-living adjustment",
+      "body": "Comparing salaries across regions needs purchasing power context. Add an optional adjustment using a documented, fictional cost-of-living index per region.\n\n**Acceptance criteria**\n- Index stored in `data/col_index.json` with a clear fictional-data note\n- Adjusted and nominal views share one chart with a toggle (no dual axis)\n- Tests check the adjustment is applied once and only once",
+      "level": "advanced",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-014",
+      "title": "Statistical tests for salary differences",
+      "body": "When someone compares two slices, tell them whether the difference is likely real. Add a permutation test for the difference in medians with a confidence interval.\n\n**Acceptance criteria**\n- Pure-Python implementation with a seeded RNG and tests\n- Result shown in plain language with the p-value and interval\n- Doc explains what the test does and doesn't tell you",
+      "level": "advanced",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-015",
+      "title": "Extract structured fields from free-text postings",
+      "body": "Real postings arrive as text. Build an extractor that turns a job description into role, seniority, region, salary and skills, with a rule-based baseline and an optional LLM path validated against a schema.\n\n**Acceptance criteria**\n- Rule-based extractor with tests on 30 fictional descriptions\n- LLM output validated with a JSON schema before use; invalid output falls back to rules\n- Evaluation script reports field-level precision and recall",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-016",
+      "title": "Normalise job titles into role families",
+      "body": "Titles like 'Sr. Data Wrangler II' need mapping into the seven role families. Build a title normaliser using embeddings or TF-IDF nearest neighbours with a confidence score.\n\n**Acceptance criteria**\n- Labelled set of 200 fictional titles for evaluation\n- Reports accuracy and a confusion matrix\n- Low-confidence titles are returned as 'unknown' rather than guessed",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-017",
+      "title": "Plain-language summary of a market slice",
+      "body": "Add a 'Summarise' button that writes three sentences about the current slice (size, pay spread, standout skills). Numbers are computed in code; the model only phrases them.\n\n**Acceptance criteria**\n- Structured stats passed to the model; prompt forbids new numbers\n- Every number in the output is checked against the input\n- Template fallback when the AI route is unavailable",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-018",
+      "title": "Seasonality in posting volume",
+      "body": "Decompose monthly posting counts into trend and seasonal parts (classical decomposition) and show which months are unusually busy.\n\n**Acceptance criteria**\n- Decomposition implemented and tested on a synthetic series with known seasonality\n- Generator gains optional seasonality so the method can be validated\n- Chart of trend and seasonal components as small multiples",
+      "level": "advanced",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-019",
+      "title": "Export the filtered slice",
+      "body": "Add a button that downloads the currently filtered postings as CSV, with skills joined by semicolons.\n\n**Acceptance criteria**\n- CSV header matches the data dictionary\n- File name reflects the filters\n- Python `to_csv()` helper produces the same format, with a test",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-020",
+      "title": "Unit tests for `quantile()` edge cases",
+      "body": "Add tests for an empty list (should raise a clear error), a single value, and quantiles of 0 and 1.\n\n**Acceptance criteria**\n- Three or more new tests\n- Error message is plain language\n- `python -m unittest` passes",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-021",
+      "title": "Remote vs. on-site pay gap",
+      "body": "Add a remote flag to the generator and an analysis comparing remote and on-site pay within the same role and level.\n\n**Acceptance criteria**\n- Generator change documented and the dataset regenerated\n- Comparison controls for role and level, with tests\n- Insights panel gains a remote filter",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "market",
+      "status": "open"
+    },
+    {
+      "id": "DATA-022",
+      "title": "Explain the salary model in plain language",
+      "body": "Write `docs/salary-model.md` explaining one-hot encoding, why we model log salary, what ridge regularisation does and how to read the 80% range, for someone with basic statistics.\n\n**Acceptance criteria**\n- Includes one worked prediction with the actual coefficients\n- Explains the limits of a model trained on synthetic data\n- Linked from the predictor panel",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-023",
+      "title": "Show the model's coefficients table",
+      "body": "Add an expandable table under the predictor listing every coefficient as a percentage effect, so people can see what the model learned.\n\n**Acceptance criteria**\n- Grouped by role, seniority, region and skills\n- Effects shown as percentages relative to the baseline category\n- Sortable by effect size",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-024",
+      "title": "Seed the train/test split",
+      "body": "The split uses alternating rows. Replace it with a seeded random split in both Python and JS so results are reproducible but not order dependent.\n\n**Acceptance criteria**\n- Same seed gives the same split in both languages, with a test on the first ten indices\n- R² reported on the test set only\n- Doc note on why order-based splits can leak information",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-025",
+      "title": "Salary range visual polish",
+      "body": "The predicted range bar is functional but plain. Add tick marks every $50k, label the predicted point, and animate changes smoothly with reduced-motion support.\n\n**Acceptance criteria**\n- Ticks and labels readable at 390px\n- Animation disabled under prefers-reduced-motion\n- Looks right in both themes",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-026",
+      "title": "Choose alpha with cross-validation",
+      "body": "Ridge's alpha is fixed at 1. Add k-fold cross-validation that picks alpha from a grid and reports the validation curve.\n\n**Acceptance criteria**\n- `cross_validate(rows, alphas, k=5)` with a seeded fold split\n- Chosen alpha and curve shown in the docs and on the predictor panel\n- Tests confirm the best alpha is chosen from the grid",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-027",
+      "title": "Interaction terms: skills by role",
+      "body": "A skill can be worth more in one role than another. Add optional role × skill interaction features and compare accuracy with the base model.\n\n**Acceptance criteria**\n- Interactions limited to pairs with enough support\n- Comparison table of R² and RMSE on the same test split\n- Model card notes when interactions help and when they overfit",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-028",
+      "title": "Calibrate the prediction interval",
+      "body": "Check that the 80% range really contains about 80% of held-out salaries, and fix it if not (for example with conformal prediction).\n\n**Acceptance criteria**\n- Coverage measured on the test set and reported\n- Conformal or quantile method documented and tested\n- Panel shows the calibrated range",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-029",
+      "title": "Residual plots",
+      "body": "Add a diagnostics view with predicted vs. actual and residuals by role, so contributors can see where the model is weakest.\n\n**Acceptance criteria**\n- Scatter chart with a y = x reference line and tooltips\n- Residual summary table by role\n- Small multiples instead of a dual-axis chart",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-030",
+      "title": "Model card",
+      "body": "Write a model card for the salary model: intended use, training data, metrics, known biases and what it must not be used for.\n\n**Acceptance criteria**\n- Follows a standard model card structure\n- Metrics generated by a script, not typed by hand\n- States clearly that the data is synthetic",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-031",
+      "title": "Compare two profiles side by side",
+      "body": "Let people set up two profiles (for example, with and without dbt) and see both predictions and the difference.\n\n**Acceptance criteria**\n- Two-column layout that stacks on phones\n- Difference shown in dollars and percent\n- State kept in the URL so it can be shared",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-032",
+      "title": "Gradient boosted trees baseline",
+      "body": "Train a gradient boosting model in Python (scikit-learn, optional dependency) and compare it with ridge on the same split, explaining the trade-off between accuracy and interpretability.\n\n**Acceptance criteria**\n- Notebook and script with fixed seeds\n- Comparison table with R², RMSE and training time\n- Recommendation written up in the model card",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-033",
+      "title": "SHAP-style explanations for each prediction",
+      "body": "Explain each prediction as contributions from role, level, region and every skill, so the panel can show a waterfall from the baseline to the prediction.\n\n**Acceptance criteria**\n- Contributions sum exactly to the prediction on the log scale\n- Waterfall chart with direct labels and a table view\n- Works for both ridge and the boosted model if present",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-034",
+      "title": "Export the model to run anywhere",
+      "body": "Serialise the trained model to a small JSON file (features, weights, residual spread) that both the Python package and the website load, so the browser no longer retrains on every visit.\n\n**Acceptance criteria**\n- Versioned JSON schema for the model file\n- Python and JS predictions match to 6 decimal places in a test\n- Build script regenerates the file from the dataset",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-035",
+      "title": "Detect and handle salary outliers",
+      "body": "Find postings whose salary is implausible for their profile using model residuals and a robust threshold, and measure how removing them changes accuracy.\n\n**Acceptance criteria**\n- Outlier rule documented and unit tested with planted outliers\n- Before and after metrics reported\n- Outliers listed in the diagnostics view",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-036",
+      "title": "Fairness check across regions",
+      "body": "Measure whether the model's errors are systematically larger for some regions and document what that means for how predictions should be read.\n\n**Acceptance criteria**\n- Error metrics by region with confidence intervals\n- Plain-language findings in the model card\n- Suggested mitigations evaluated, not just listed",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-037",
+      "title": "Salary predictor API",
+      "body": "Expose the model as a small JSON API in a Cloudflare Worker (`POST /api/predict`) with input validation and rate limiting.\n\n**Acceptance criteria**\n- Request and response schema documented\n- Invalid input returns a helpful 400 message\n- Uses the exported model JSON; no secrets needed",
+      "level": "advanced",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-038",
+      "title": "Predictor input validation and empty states",
+      "body": "Guard the predictor against impossible combinations and explain what to do when no skills are selected, with styled messages.\n\n**Acceptance criteria**\n- Clear message when inputs are missing\n- No NaN or Infinity can reach the UI\n- Tests for the validation helper",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-039",
+      "title": "Unit test for the Gaussian elimination solver",
+      "body": "Add tests for `_solve()` on a small system with a known answer and on a system that needs pivoting.\n\n**Acceptance criteria**\n- Two or more tests in `tests/test_model.py`\n- Tolerance documented\n- `python -m unittest` passes",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-040",
+      "title": "Quantile regression for the salary band",
+      "body": "Instead of a symmetric interval, fit separate models for the 10th and 90th percentiles so bands can be lopsided where the data is.\n\n**Acceptance criteria**\n- Pinball loss implementation with tests\n- Band coverage reported on the test set\n- Panel shows the quantile band with an explanation",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-041",
+      "title": "Learning curve for the salary model",
+      "body": "Plot test R² against training set size to show whether more data would help.\n\n**Acceptance criteria**\n- Seeded subsamples at five or more sizes\n- Line chart with table view\n- Short interpretation in the model card",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-042",
+      "title": "Bayesian salary model with partial pooling",
+      "body": "Fit a hierarchical model where role-by-region effects borrow strength from their parents, so small slices get sensible estimates instead of noisy ones.\n\n**Acceptance criteria**\n- Implemented in a notebook with an optional dependency, seeds fixed\n- Compared with ridge on small slices specifically\n- Findings and trade-offs in the model card",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "salary",
+      "status": "open"
+    },
+    {
+      "id": "DATA-043",
+      "title": "Let people search the skills list",
+      "body": "The skills checklist will grow. Add a small search box that filters the chips as you type.\n\n**Acceptance criteria**\n- Search is case-insensitive and keeps checked skills visible\n- Empty search result shows a helpful line\n- Keyboard accessible with a visible label",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-044",
+      "title": "Document how demand share is calculated",
+      "body": "Write a short doc explaining share of postings, the three-month rolling average and the 'points per year' slope, with a worked example.\n\n**Acceptance criteria**\n- Example numbers come from the real dataset via a script\n- Explains percentage points vs. percent change\n- Linked from the Skills demand panel",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-045",
+      "title": "Show the latest share next to each legend item",
+      "body": "Add each skill's latest share to the chart legend (for example 'dbt 31%') so the chart reads at a glance.\n\n**Acceptance criteria**\n- Legend text uses ink colours, swatch carries identity\n- Updates when the role filter changes\n- Works with one to four skills",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-046",
+      "title": "Empty state illustration for the trends chart",
+      "body": "When no skill is selected the chart area shows a line of text. Design a small self-made SVG illustration with a prompt to pick skills.\n\n**Acceptance criteria**\n- Inline SVG using CSS variables so it works in both themes\n- Short helpful copy\n- Marked decorative for screen readers",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-047",
+      "title": "Skill co-occurrence matrix",
+      "body": "Show which skills tend to appear together (lift or Jaccard index) as a heatmap, so learners can see natural skill bundles.\n\n**Acceptance criteria**\n- `co_occurrence(rows)` in Python with tests\n- Sequential single-hue heatmap with legend and readable text\n- Hover shows both skills and the score",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-048",
+      "title": "Demand by region",
+      "body": "Let people compare a skill's demand across regions with small multiples, one panel per region.\n\n**Acceptance criteria**\n- Shared y-scale across panels\n- Each panel labelled directly\n- Table view with the same numbers",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-049",
+      "title": "Confidence bands on demand shares",
+      "body": "Monthly shares from a few dozen postings are noisy. Add Wilson score intervals and show them as a faint band around each line.\n\n**Acceptance criteria**\n- Wilson interval implemented and tested\n- Bands drawn behind lines without hiding them\n- Tooltip shows the interval",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-050",
+      "title": "Emerging skills detector",
+      "body": "Flag skills whose demand has grown fastest relative to their starting share over the last six months, with a minimum support threshold.\n\n**Acceptance criteria**\n- Method documented and unit tested\n- Panel lists emerging skills with their growth\n- Generator gains an option to plant an emerging skill for validation",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-051",
+      "title": "Forecast skill demand",
+      "body": "Forecast each skill's share six months ahead with a simple, explainable model (for example damped trend) and show the forecast as a dashed continuation.\n\n**Acceptance criteria**\n- Backtest on the last six months reports error per skill\n- Forecast drawn dashed with an interval band\n- Doc explains why forecasts of synthetic data are illustrative only",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-052",
+      "title": "Animated skill race",
+      "body": "Add a 'play' control that animates a ranked bar chart of skill shares month by month, with pause and scrub controls.\n\n**Acceptance criteria**\n- Respects reduced motion by showing the final month only\n- Keyboard controls for play, pause and scrub\n- Colours follow skills, not ranks",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-053",
+      "title": "Skill extraction and normalisation from text",
+      "body": "Build a skill extractor that finds skills in free text and maps synonyms ('Postgres', 'PostgreSQL', 'psql') to canonical names using a curated taxonomy plus embedding similarity.\n\n**Acceptance criteria**\n- Taxonomy file with canonical skills and synonyms\n- Evaluation on 100 fictional sentences with precision and recall\n- Unknown skills are surfaced for review rather than dropped",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-054",
+      "title": "Cluster skills into topics",
+      "body": "Group skills into topics (analytics, engineering, ML) from co-occurrence using spectral or hierarchical clustering, and compare with a hand-made grouping.\n\n**Acceptance criteria**\n- Reproducible clustering with fixed seeds\n- Agreement score against the hand-made grouping\n- Dendrogram or cluster view with accessible labels",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-055",
+      "title": "Change-point detection on demand",
+      "body": "Detect months where a skill's demand shifts abruptly (for example with a PELT-style or Bayesian change-point method) and annotate the chart.\n\n**Acceptance criteria**\n- Method implemented or wrapped with clear attribution and tests\n- Annotations on the chart with accessible labels\n- Validated on a planted change point",
+      "level": "advanced",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-056",
+      "title": "Weekly 'what changed' digest",
+      "body": "Generate a short digest of the biggest demand movements in the latest period. Movements are computed in code; AI writes the prose, and a grounding check verifies every number.\n\n**Acceptance criteria**\n- Structured movements as input; prompt forbids new figures\n- Grounding check rejects mismatched numbers\n- Template version available without AI",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-057",
+      "title": "Compare two roles' skill profiles",
+      "body": "Show two roles' skill demand side by side as a dumbbell chart so the differences jump out.\n\n**Acceptance criteria**\n- Dumbbell chart with both roles labelled directly\n- Sorted by the size of the gap\n- Table view",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-058",
+      "title": "Unit test for `slope()` and `rolling()`",
+      "body": "Add tests for the least-squares slope and the rolling average helpers, including a single-value series.\n\n**Acceptance criteria**\n- Python test for `slope()` with a flat and a negative series\n- JS helpers covered by a small Node test file\n- Both pass locally",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-059",
+      "title": "Notebook: is this skill really rising?",
+      "body": "Write a notebook that asks whether dbt's rise is statistically meaningful, covering sampling noise, confidence intervals and a simple trend test.\n\n**Acceptance criteria**\n- Uses the real dataset and the package functions\n- Explains each statistical step in plain language\n- Ends with a clear, hedged conclusion",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-060",
+      "title": "Skill demand weighted by salary",
+      "body": "Combine demand and pay into a 'value' index (share × median uplift) and show a scatter of demand vs. uplift with quadrants.\n\n**Acceptance criteria**\n- Index definition documented and tested\n- Scatter with labelled points and quadrant guides\n- Explains why the index is a heuristic",
+      "level": "advanced",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-061",
+      "title": "Skill demand for juniors vs. seniors",
+      "body": "Compare which skills junior and senior postings ask for, to show what changes as people progress.\n\n**Acceptance criteria**\n- Python function with tests\n- Diverging bar chart (junior vs senior) with a neutral midpoint\n- Sorted by the size of the difference",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-062",
+      "title": "Predict next month's skill mix per role",
+      "body": "Model each role's skill shares as a compositional time series and predict next month's mix, evaluated against a naive last-month baseline.\n\n**Acceptance criteria**\n- Backtest across the last six months\n- Error metric suited to proportions, documented\n- Beats or honestly reports losing to the baseline",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "demand",
+      "status": "open"
+    },
+    {
+      "id": "DATA-063",
+      "title": "Explain why each role was recommended",
+      "body": "Each recommendation shows a score but not why. Add a 'Why this role?' line listing the matched skills and the uplift that drove the score.\n\n**Acceptance criteria**\n- Uses matched skills already returned by `recommend()`\n- Copy is generated from data, not hard-coded\n- Readable at 390px",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-064",
+      "title": "Let people choose how many recommendations to see",
+      "body": "Add a control to show 3, 5 or all roles, so people can explore beyond the top three.\n\n**Acceptance criteria**\n- Control uses a segmented button group with `aria-pressed`\n- `recommend()` `top` parameter used in Python and JS\n- Ranks stay consistent when switching",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-065",
+      "title": "Document the recommender scoring",
+      "body": "Write `docs/recommender.md` explaining coverage, the 20% core-skill threshold, uplift capping and the 70/30 weighting, with a worked example.\n\n**Acceptance criteria**\n- Worked example matches `recommend()` output\n- Explains the limitations honestly\n- Linked from the Career paths panel",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-066",
+      "title": "Adjustable weights",
+      "body": "Let people move a slider between 'skills I have' and 'pay rise' to change the 70/30 weighting and see rankings update.\n\n**Acceptance criteria**\n- Slider with an accessible label and value text\n- `recommend()` accepts a weight parameter with tests\n- Default stays 70/30",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-067",
+      "title": "Learning plan for the chosen role",
+      "body": "When someone picks a recommended role, generate an ordered learning plan of missing skills, ordered by demand and how often they co-occur with skills already held.\n\n**Acceptance criteria**\n- Ordering rule documented and tested\n- Plan shows estimated impact on coverage after each skill\n- Copy as Markdown button",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-068",
+      "title": "Two-step career paths",
+      "body": "Some moves are easier via a stepping-stone role. Find the best two-step paths (A → B → C) by combining coverage at each step.\n\n**Acceptance criteria**\n- Graph search over roles with a documented scoring rule\n- Top paths shown with each step's missing skills\n- Tests on a small constructed graph",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-069",
+      "title": "Shareable career profile link",
+      "body": "Encode role, level and skills in the URL so people can share or bookmark their profile and recommendations.\n\n**Acceptance criteria**\n- Profile restored exactly from the URL\n- Invalid values ignored gracefully\n- Copy link button with confirmation",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-070",
+      "title": "Learn role transitions from synthetic career histories",
+      "body": "Generate fictional career histories and learn a transition matrix between roles, then blend it into the recommender as a 'how common is this move' signal.\n\n**Acceptance criteria**\n- Generator for histories with documented rules\n- Transition matrix estimated with smoothing and tested\n- Recommender weights documented; ablation shows the effect",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-071",
+      "title": "CV-to-profile parser",
+      "body": "Let people paste a CV and pre-fill role, level and skills. Use the skill taxonomy for extraction and an optional LLM fallback validated against a schema.\n\n**Acceptance criteria**\n- Rule-based extraction first, with tests on fictional CVs\n- LLM output schema-validated and shown for confirmation\n- Nothing is stored; a note says so",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-072",
+      "title": "Embedding-based role similarity",
+      "body": "Represent roles and the user's profile as skill-demand vectors (or text embeddings of descriptions) and use cosine similarity as an alternative ranking, compared with the current scorer.\n\n**Acceptance criteria**\n- Both rankers evaluated on a small hand-labelled set\n- Comparison written up with examples\n- Option in the UI to switch ranker",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-073",
+      "title": "Personalised career advice, grounded",
+      "body": "Generate a short, encouraging paragraph about the person's best next move, using only the recommendation data (coverage, uplift, missing skills).\n\n**Acceptance criteria**\n- Structured input only; prompt forbids invented facts and numbers\n- Grounding check on all numbers\n- Template fallback and a visible note that advice is illustrative",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-074",
+      "title": "Recommender evaluation harness",
+      "body": "Build an offline evaluation: hold out the last role from synthetic careers and measure how often the recommender ranks it in the top three.\n\n**Acceptance criteria**\n- Hit rate at 1 and 3 with confidence intervals\n- Script runs locally in under a minute\n- Results table added to the docs and kept up to date by the script",
+      "level": "advanced",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-075",
+      "title": "Career path visual",
+      "body": "Design a small path diagram showing the current role, the recommended roles and the skills that bridge them.\n\n**Acceptance criteria**\n- Self-made SVG built from data, not a static image\n- Readable at 390px and in both themes\n- Has a text alternative listing the same information",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-076",
+      "title": "Salary trajectory for a path",
+      "body": "For a chosen path, project salary at each seniority level using the salary model, with uncertainty bands.\n\n**Acceptance criteria**\n- Uses the exported model and its calibrated intervals\n- Chart with bands and direct labels\n- Explains clearly that projections come from synthetic data",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-077",
+      "title": "Unit tests for recommender edge cases",
+      "body": "Add tests for a profile with no skills, a profile with every skill, and an unknown current role.\n\n**Acceptance criteria**\n- Three or more new tests in `tests/test_analysis.py`\n- Unknown role returns a helpful error or empty list, documented\n- `python -m unittest` passes",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-078",
+      "title": "Seniority-aware recommendations",
+      "body": "Recommend not just roles but role and level pairs, so a Mid Data Analyst might see 'Senior Product Analyst' when the skills fit.\n\n**Acceptance criteria**\n- `recommend()` gains an option to consider the next level\n- Uplift computed against the matching level\n- Tests on constructed profiles",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-079",
+      "title": "Career guide pages for each role",
+      "body": "Write a short guide per role family (what the job is, core skills from the data, typical next moves) generated from the dataset plus hand-written context.\n\n**Acceptance criteria**\n- Numbers come from a script so they stay in sync\n- One Markdown page per role in `docs/roles/`\n- Linked from the recommender cards",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "career",
+      "status": "open"
+    },
+    {
+      "id": "DATA-080",
+      "title": "Write CONTRIBUTING.md",
+      "body": "Add a contributing guide: setup from a clean clone, running tests, regenerating the dataset, branch naming, claiming a task and marking it done in `tasks.json`.\n\n**Acceptance criteria**\n- Setup in under 10 commands\n- Explains the Python and JavaScript twins and keeping them in step\n- Linked from the README",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-081",
+      "title": "Add a code of conduct",
+      "body": "Add a code of conduct for kind, respectful collaboration, with info@sjapathway.com as the reporting contact.\n\n**Acceptance criteria**\n- `CODE_OF_CONDUCT.md` in the repo root\n- Linked from CONTRIBUTING.md and the README\n- Plain, friendly language",
+      "level": "good-first-issue",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-082",
+      "title": "Local verify script",
+      "body": "Add `scripts/verify-local.sh` that runs the Python tests, checks `tasks.json`, confirms the committed dataset matches the generator and builds the site. Verification stays local; no hosted CI.\n\n**Acceptance criteria**\n- Exits non-zero on the first failure\n- Documented in CONTRIBUTING.md\n- Works on macOS and Linux",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-083",
+      "title": "Design the GitHub social preview",
+      "body": "Design a 1280 × 640 social preview matching the site: paper background, gold accent, Fraunces headline and the distribution dots motif.\n\n**Acceptance criteria**\n- Self-made artwork, optimised PNG under 300 KB\n- Source committed in `assets/`\n- Readable at small sizes",
+      "level": "good-first-issue",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-084",
+      "title": "Arrow-key navigation for tabs",
+      "body": "Implement the ARIA tabs keyboard pattern for the demo and task board tabs: arrow keys move, Home and End jump.\n\n**Acceptance criteria**\n- Roving tabindex\n- Works for both tab lists\n- Tested with a screen reader and noted in the PR",
+      "level": "good-first-issue",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-085",
+      "title": "JS and Python parity tests",
+      "body": "The website's JavaScript twin must match the Python package. Add a script that runs both on the dataset and compares summaries, trends and recommendations.\n\n**Acceptance criteria**\n- Node script exports JSON results; Python test compares them with tolerances\n- Covers every public function\n- Part of the local verify script",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-086",
+      "title": "Move heavy work into a Web Worker",
+      "body": "Training the model and computing trends run on the main thread. Move them into a Web Worker with skeleton loading states while they run.\n\n**Acceptance criteria**\n- UI stays responsive while training\n- Skeletons shown during work, never a bare spinner\n- Errors from the worker are shown in plain language",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-087",
+      "title": "Playwright smoke tests run locally",
+      "body": "Add a small Playwright suite that loads the site, uses every demo tab, and checks for console errors and horizontal scroll at 390px in both themes.\n\n**Acceptance criteria**\n- One command against `wrangler dev`\n- Screenshots saved for review\n- Not wired to hosted CI",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-088",
+      "title": "Data validation with a schema",
+      "body": "Add a JSON Schema for the postings file and validate it in Python, so bad data is caught before it reaches the site.\n\n**Acceptance criteria**\n- Schema in `data/postings.schema.json`\n- Validation runs in tests with a helpful error on failure\n- Data dictionary references the schema",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-089",
+      "title": "Notebook gallery page on the site",
+      "body": "Add a page listing the notebooks with a screenshot, a one-line summary and a link to view each on GitHub.\n\n**Acceptance criteria**\n- Page uses the site design system in both themes\n- Images optimised and with alt text\n- Has its own title and meta description",
+      "level": "intermediate",
+      "track": "content",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-090",
+      "title": "Offline support",
+      "body": "Cache the site and dataset with a service worker so the tools work offline after the first visit.\n\n**Acceptance criteria**\n- Versioned cache with cleanup on update\n- Offline message styled like the site\n- Task board shows a clear note when it can't refresh",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-091",
+      "title": "Document the DataPath design tokens",
+      "body": "Write `docs/design.md` listing colours, type scale, spacing and the validated chart series colours for both themes, with contrast notes.\n\n**Acceptance criteria**\n- Every CSS variable listed with its purpose\n- Chart palette validation results included\n- Screenshots of key components in both themes",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-092",
+      "title": "Publish the package to PyPI",
+      "body": "Prepare `datapath` for PyPI: metadata, a changelog, versioning and a release checklist run locally.\n\n**Acceptance criteria**\n- `python -m build` produces a wheel and sdist that install cleanly\n- Changelog follows Keep a Changelog\n- Release steps documented; no hosted CI",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-093",
+      "title": "Ask the DataPath docs",
+      "body": "Build a question-answering feature over `docs/` and the notebooks that answers questions with citations to the exact section.\n\n**Acceptance criteria**\n- Docs chunked and embedded at build time; retrieval in a Cloudflare Worker\n- Answers cite sources and admit when they don't know\n- Keys stored as Worker secrets, never committed; rate limited",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-094",
+      "title": "Number-grounding guardrail",
+      "body": "Build one shared module that checks every number in AI-generated text against the structured data it was given, handling '$94k' vs 94450, percentages and rounding.\n\n**Acceptance criteria**\n- Thorough unit tests for formats and tolerances\n- Returns which numbers failed and why\n- Used by every AI feature in the repo",
+      "level": "advanced",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-095",
+      "title": "Evaluation set for the AI features",
+      "body": "Create 30 hand-checked cases that test whether AI features invent numbers or misstate methods, plus a script that scores a model on them.\n\n**Acceptance criteria**\n- Cases in `evals/data.jsonl` with expected facts\n- Script reports pass rate and lists failures\n- Instructions for adding cases",
+      "level": "intermediate",
+      "track": "ai",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-096",
+      "title": "DuckDB-WASM query console",
+      "body": "Add an advanced tab where people can run SQL over the dataset in the browser with DuckDB-WASM, with example queries and result tables.\n\n**Acceptance criteria**\n- Loaded only when the tab is opened\n- Example queries for each tool's question\n- Errors shown in plain language",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-097",
+      "title": "Port the Python package to pandas internally",
+      "body": "Keep the dependency-free public API but add an optional pandas backend that is faster on large datasets, with identical results.\n\n**Acceptance criteria**\n- Backend chosen automatically when pandas is installed\n- Parity tests between backends\n- Benchmark on a 100k-row generated dataset documented",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-098",
+      "title": "Scale the generator to realistic sizes",
+      "body": "Make the generator stream 1 million postings to Parquet or CSV efficiently, so contributors can test performance work.\n\n**Acceptance criteria**\n- Streaming write with constant memory\n- Optional dependency for Parquet, CSV always available\n- Runs in under a minute on a laptop, documented",
+      "level": "advanced",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-099",
+      "title": "Lighthouse and bundle budget check",
+      "body": "Add a local script that builds the site and fails if JavaScript, CSS or data weight exceeds a budget, and reports Lighthouse scores.\n\n**Acceptance criteria**\n- Budgets in one config file\n- Report per asset\n- Part of the local verify script",
+      "level": "intermediate",
+      "track": "web",
+      "feature": "platform",
+      "status": "open"
+    },
+    {
+      "id": "DATA-100",
+      "title": "Stacked tables on small phones",
+      "body": "Wide tables scroll sideways on phones. Design a stacked card layout below 480px that keeps every value readable.\n\n**Acceptance criteria**\n- No horizontal scroll at 360px\n- Screen readers still announce headers\n- Applied to every data table on the site",
+      "level": "intermediate",
+      "track": "design",
+      "feature": "platform",
+      "status": "open"
+    }
+  ]
+}
